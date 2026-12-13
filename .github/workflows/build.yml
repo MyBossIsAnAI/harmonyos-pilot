@@ -1,0 +1,32 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CI_IMAGE: ghcr.io/dalongzhuazi/harmonyos-ci:api26r
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/dalongzhuazi/harmonyos-ci:api26r
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: ohpm install --all
+      - name: Build unsigned HAP
+        run: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon --stacktrace
+      - name: Verify HAP
+        run: |
+          ls -lh entry/build/default/outputs/default/
+          test -s entry/build/default/outputs/default/entry-default-unsigned.hap
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hap-unsigned
+          path: entry/build/default/outputs/default/*.hap
+          if-no-files-found: error
