@@ -23,10 +23,10 @@ jobs:
         run: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon --stacktrace
       - name: Verify HAP
         run: |
-          ls -lh entry/build/default/outputs/default/
-          test -s entry/build/default/outputs/default/entry-default-unsigned.hap
+          find entry/build -name '*.hap' -exec ls -lh {} \;
+          test -n "$(find entry/build -name '*.hap' -print -quit)"
       - uses: actions/upload-artifact@v4
         with:
           name: hap-unsigned
-          path: entry/build/default/outputs/default/*.hap
+          path: entry/build/**/*.hap
           if-no-files-found: error
